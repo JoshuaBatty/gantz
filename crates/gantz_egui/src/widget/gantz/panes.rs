@@ -683,82 +683,79 @@ fn render_node_view<Access>(
         let inset = super::chrome::corner_inset(ui.ctx()) as i8;
         frame.inner_margin = egui::Margin::same(inset);
     }
-    egui::CentralPanel::default()
-        .frame(frame)
-        .show_inside(ui, |ui| {
-            if !access.heads().iter().any(|h| h == &head) {
-                ui.centered_and_justified(|ui| {
-                    ui.weak("node's graph is not open");
-                });
-                return;
-            }
-            let env = gantz.env;
-            let ref_ext_uis = gantz.ref_ext_uis;
-            let validate = gantz.validates_change_tracking();
-            // Scope child widget ids by head and path so views never
-            // share ids with each other or the in-graph node.
-            let result = ui
-                .push_id((&head, &path), |ui| {
-                    access.with_head_mut(&head, |data| {
-                        let &[n_ix] = path.as_slice() else {
-                            return None;
-                        };
-                        let n_id = graph_scene::NodeIndex::new(n_ix);
-                        data.graph.node_weight(n_id)?;
-                        let mut pass = widget::NodePass::new(
-                            env,
-                            codec,
-                            data.graph,
-                            data.instances,
-                            data.vm,
-                            ref_ext_uis,
-                            validate,
-                        );
-                        let (changed, response) =
-                            pass.with_node(data.graph, n_id, |node, ctx, lost, _| {
-                                let Some(node) = node else {
-                                    return (false, None);
-                                };
-                                let locked = ctx.is_read_only();
-                                if locked {
-                                    widget::locked_label(ui, lost);
-                                }
-                                let r =
-                                    ui.add_enabled_ui(!locked, |ui| node.view_ui(ctx, ui)).inner;
-                                (r.changed, Some(r))
-                            });
-                        let mut r = response?;
-                        r.payloads
-                            .extend(crate::action::state_written(&mut pass.writes));
-                        let edges_moved = r.moved_inputs.is_some_and(|moves| {
-                            graph_scene::move_input_edges(data.graph, n_id, &moves)
+    egui::CentralPanel::default().frame(frame).show(ui, |ui| {
+        if !access.heads().iter().any(|h| h == &head) {
+            ui.centered_and_justified(|ui| {
+                ui.weak("node's graph is not open");
+            });
+            return;
+        }
+        let env = gantz.env;
+        let ref_ext_uis = gantz.ref_ext_uis;
+        let validate = gantz.validates_change_tracking();
+        // Scope child widget ids by head and path so views never
+        // share ids with each other or the in-graph node.
+        let result = ui
+            .push_id((&head, &path), |ui| {
+                access.with_head_mut(&head, |data| {
+                    let &[n_ix] = path.as_slice() else {
+                        return None;
+                    };
+                    let n_id = graph_scene::NodeIndex::new(n_ix);
+                    data.graph.node_weight(n_id)?;
+                    let mut pass = widget::NodePass::new(
+                        env,
+                        codec,
+                        data.graph,
+                        data.instances,
+                        data.vm,
+                        ref_ext_uis,
+                        validate,
+                    );
+                    let (changed, response) =
+                        pass.with_node(data.graph, n_id, |node, ctx, lost, _| {
+                            let Some(node) = node else {
+                                return (false, None);
+                            };
+                            let locked = ctx.is_read_only();
+                            if locked {
+                                widget::locked_label(ui, lost);
+                            }
+                            let r = ui.add_enabled_ui(!locked, |ui| node.view_ui(ctx, ui)).inner;
+                            (r.changed, Some(r))
                         });
-                        Some((changed, edges_moved, r.payloads))
-                    })
-                })
-                .inner;
-            match result {
-                Some(Some((changed, edges_moved, payloads))) => {
-                    if edges_moved && let Some(head_state) = state.open_heads.get_mut(&head) {
-                        // Removing edges shifts edge indices and leaves the
-                        // edge selection stale.
-                        head_state.scene.interaction.selection.edges.clear();
-                    }
-                    if changed || edges_moved {
-                        gantz_response.changed_heads.push(head.clone());
-                    }
-                    gantz_response.responses.extend(Some(&head), payloads);
-                }
-                _ => {
-                    // Head open but node missing at `path`, for example
-                    // removed this frame before migration drops the
-                    // view.
-                    ui.centered_and_justified(|ui| {
-                        ui.weak("node not found");
+                    let mut r = response?;
+                    r.payloads
+                        .extend(crate::action::state_written(&mut pass.writes));
+                    let edges_moved = r.moved_inputs.is_some_and(|moves| {
+                        graph_scene::move_input_edges(data.graph, n_id, &moves)
                     });
+                    Some((changed, edges_moved, r.payloads))
+                })
+            })
+            .inner;
+        match result {
+            Some(Some((changed, edges_moved, payloads))) => {
+                if edges_moved && let Some(head_state) = state.open_heads.get_mut(&head) {
+                    // Removing edges shifts edge indices and leaves the
+                    // edge selection stale.
+                    head_state.scene.interaction.selection.edges.clear();
                 }
+                if changed || edges_moved {
+                    gantz_response.changed_heads.push(head.clone());
+                }
+                gantz_response.responses.extend(Some(&head), payloads);
             }
-        });
+            _ => {
+                // Head open but node missing at `path`, for example
+                // removed this frame before migration drops the
+                // view.
+                ui.centered_and_justified(|ui| {
+                    ui.weak("node not found");
+                });
+            }
+        }
+    });
 }
 
 /// Render the steel pane. See [`render_pane`].
@@ -1140,23 +1137,24 @@ pub(super) fn collect_gantz_file_drops(ctx: &egui::Context) -> Vec<FileDrop> {
 
     dropped
         .iter()
-        .filter(|f| export::is_maybe_gantz(f.path.as_deref()))
-        .filter_map(read_dropped_file)
+        .filter(|f| export::is_maybe_gantz(Some(f.path())))
+        .filter_map(|f| read_dropped_file(f.as_ref()))
         .map(|bytes| FileDrop { bytes, target })
         .collect()
 }
 
 /// Read bytes from an [`egui::DroppedFile`].
 ///
-/// Tries `file.bytes` first for web, then `std::fs::read` from `file.path` for
-/// desktop.
-fn read_dropped_file(file: &egui::DroppedFile) -> Option<Vec<u8>> {
-    if let Some(ref bytes) = file.bytes {
-        return Some(bytes.to_vec());
-    }
-    if let Some(ref path) = file.path {
-        return std::fs::read(path).ok();
-    }
+/// Native drops read through [`egui::DroppedFile::bytes`]. Browsers only offer
+/// `bytes_async`, so the web build skips the drop. winit reports no file drops
+/// on the web, so none arrive there.
+#[cfg(not(target_arch = "wasm32"))]
+fn read_dropped_file(file: &dyn egui::DroppedFile) -> Option<Vec<u8>> {
+    file.bytes().ok()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn read_dropped_file(_file: &dyn egui::DroppedFile) -> Option<Vec<u8>> {
     None
 }
 
@@ -1411,7 +1409,7 @@ pub(super) fn pane_ui<R>(
 ) -> egui::InnerResponse<R> {
     egui::CentralPanel::default()
         .frame(pane_frame(ui.style()))
-        .show_inside(ui, |ui| {
+        .show(ui, |ui| {
             // Content keeps to the pane's margin. The small bleed leaves room
             // for the outline of a field that fills the width.
             let clip = ui.max_rect().expand(CLIP_BLEED).intersect(ui.clip_rect());
@@ -2069,8 +2067,7 @@ mod tests {
             let mut cuts = vec![];
             for key in [Key::A, Key::X] {
                 let input = egui::RawInput {
-                    modifiers,
-                    events: vec![press(key)],
+                    events: vec![egui::Event::ModifiersChanged(modifiers), press(key)],
                     ..Default::default()
                 };
                 let _ = ctx.run_ui(input, |ui| {
@@ -2097,8 +2094,11 @@ mod tests {
         // while drawing the nodes.
         state.open_heads.clear();
         let input = egui::RawInput {
-            modifiers,
-            events: vec![press(Key::A), press(Key::Delete)],
+            events: vec![
+                egui::Event::ModifiersChanged(modifiers),
+                press(Key::A),
+                press(Key::Delete),
+            ],
             ..Default::default()
         };
         let _ = ctx.run_ui(input, |ui| {

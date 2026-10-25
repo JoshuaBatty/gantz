@@ -326,5 +326,5 @@ fn show_panel<R>(ctx: egui::Context, popout: bool, draw: impl FnOnce(&mut egui::
             .max_rect(rect),
     );
     panel_ui.set_clip_rect(rect);
-    panel.show_inside(&mut panel_ui, draw).inner
+    panel.show(&mut panel_ui, draw).inner
 }

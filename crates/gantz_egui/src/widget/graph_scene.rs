@@ -1683,8 +1683,7 @@ mod tests {
         let mut pass = |events| {
             let input = egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_max(pos2(0.0, 0.0), pos2(480.0, 480.0))),
-                events,
-                modifiers: Modifiers::CTRL,
+                events: [vec![egui::Event::ModifiersChanged(Modifiers::CTRL)], events].concat(),
                 ..Default::default()
             };
             ctx.run_ui(input, |ui| {
@@ -1888,13 +1887,14 @@ mod tests {
         let ctx = egui::Context::default();
         let mut pass = |state: &mut GraphSceneState, immutable: bool| {
             let mut edited = false;
-            let _ = ctx.run_ui(Default::default(), |ui| {
+            ctx.run_ui(Default::default(), |ui| {
                 let scene = GraphScene::new(&env, &codec, &mut graph, &mut instances);
                 let response = scene
                     .immutable(immutable)
                     .show(&mut view, state, &mut vm, ui);
                 edited = response.layout_edited;
-            });
+            })
+            .drop_without_applying_deltas();
             edited
         };
 

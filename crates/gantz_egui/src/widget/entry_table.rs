@@ -4,7 +4,7 @@ use egui_extras::{Column, TableBuilder};
 use log::Level;
 use web_time::SystemTime;
 
-#[derive(Hash)]
+#[derive(Debug, Hash)]
 pub(super) struct Row<'a> {
     pub level: Level,
     pub message: &'a str,
