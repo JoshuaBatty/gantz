@@ -5,7 +5,7 @@
 //! therefore colour any one line on its own, given the mode at its start.
 
 use crate::style::{self, role::Role};
-use egui::text::{LayoutJob, LayoutSection, TextFormat};
+use egui::text::{ByteIndex, LayoutJob, LayoutSection, TextFormat};
 use std::ops::Range;
 
 /// The class of a run of scheme text.
@@ -113,11 +113,11 @@ pub fn job(src: &str, mode: Mode, theme: &Theme) -> LayoutJob {
         match sections.last_mut() {
             // Space shows no colour and joins the section before it.
             Some(last) if token == Token::Space || last.format.color == color => {
-                last.byte_range.end = range.end;
+                last.byte_range.end = ByteIndex(range.end);
             }
             _ => sections.push(LayoutSection {
                 leading_space: 0.0,
-                byte_range: range,
+                byte_range: ByteIndex(range.start)..ByteIndex(range.end),
                 format: TextFormat::simple(theme.font.clone(), color),
             }),
         }
@@ -403,7 +403,12 @@ mod tests {
         let sections: Vec<_> = job
             .sections
             .iter()
-            .map(|s| (&src[s.byte_range.clone()], s.format.color))
+            .map(|s| {
+                (
+                    &src[s.byte_range.start.0..s.byte_range.end.0],
+                    s.format.color,
+                )
+            })
             .collect();
         assert_eq!(
             sections,

@@ -156,6 +156,10 @@ pub fn global_config(
                 .on_hover_text("Align to neighbours' left/right/top/bottom edges.");
             kit::switch_row(ui, &mut align.centers, "centres")
                 .on_hover_text("Align to neighbours' horizontal/vertical centres.");
+            kit::switch_row(ui, &mut align.sockets, "sockets").on_hover_text(
+                "Align an output socket with a downstream input socket, so the \
+                 edge between them runs straight.",
+            );
         });
     });
 

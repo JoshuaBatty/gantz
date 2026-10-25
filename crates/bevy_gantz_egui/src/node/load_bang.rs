@@ -142,6 +142,9 @@ pub fn drive_load_bangs(
         let sources: Vec<_> = nodes
             .into_iter()
             .flat_map(|nodes| loads.iter_many(nodes.iter()))
+            // Bevy 0.20 yields a result per entity. Skip any that lack the
+            // component, as bevy 0.19's `iter_many` did.
+            .filter_map(Result::ok)
             .map(|path| gantz_core::compile::entrypoint::push_source(path.0.clone(), 1))
             .collect();
         if sources.is_empty() {

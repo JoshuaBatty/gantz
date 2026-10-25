@@ -505,7 +505,7 @@ fn problems_ui(ui: &mut egui::Ui, problems: Problems, short: bool, res: &mut Sta
 fn sensed(
     ui: &egui::Ui,
     res: &egui::Response,
-    key: impl std::hash::Hash,
+    key: impl egui::AsIdSalt,
     sense: egui::Sense,
 ) -> egui::Response {
     interact(ui, res.rect, key, sense)
@@ -516,7 +516,7 @@ fn sensed(
 fn interact(
     ui: &egui::Ui,
     rect: egui::Rect,
-    key: impl std::hash::Hash,
+    key: impl egui::AsIdSalt,
     sense: egui::Sense,
 ) -> egui::Response {
     let res = ui.interact(rect, ui.id().with(key), sense);

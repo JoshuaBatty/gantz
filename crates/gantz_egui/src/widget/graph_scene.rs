@@ -1747,13 +1747,14 @@ mod tests {
         let ctx = egui::Context::default();
         let mut pass = |state: &mut GraphSceneState, immutable: bool| {
             let mut edited = false;
-            let _ = ctx.run_ui(Default::default(), |ui| {
+            ctx.run_ui(Default::default(), |ui| {
                 let scene = GraphScene::new(&env, &codec, &mut graph, &mut instances);
                 let response = scene
                     .immutable(immutable)
                     .show(&mut view, state, &mut vm, ui);
                 edited = response.layout_edited;
-            });
+            })
+            .drop_without_applying_deltas();
             edited
         };
 

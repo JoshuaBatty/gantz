@@ -368,6 +368,10 @@ pub struct AlignConfig {
     /// Align to neighbours' horizontal/vertical centres.
     #[serde(default = "default_align_centers")]
     pub centers: bool,
+    /// Align an output socket with a downstream input socket, so the edge
+    /// between them runs straight.
+    #[serde(default = "default_align_sockets")]
+    pub sockets: bool,
 }
 
 fn default_align_enabled() -> bool {
@@ -382,12 +386,17 @@ fn default_align_centers() -> bool {
     false
 }
 
+fn default_align_sockets() -> bool {
+    true
+}
+
 impl Default for AlignConfig {
     fn default() -> Self {
         Self {
             enabled: default_align_enabled(),
             edges: default_align_edges(),
             centers: default_align_centers(),
+            sockets: default_align_sockets(),
         }
     }
 }
@@ -415,6 +424,7 @@ impl SceneConfig {
             .align_targets(egui_graph::AlignTargets {
                 edges: self.align.edges,
                 centers: self.align.centers,
+                sockets: self.align.sockets,
             })
     }
 }

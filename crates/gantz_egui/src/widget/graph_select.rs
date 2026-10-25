@@ -178,7 +178,7 @@ impl<'a> GraphSelect<'a> {
             .frame(egui::Frame::NONE)
             .show_separator_line(false)
             .resizable(false)
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 ui.add_space(SECTION_GAP);
                 ui.horizontal(|ui| {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

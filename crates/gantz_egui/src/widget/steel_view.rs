@@ -286,7 +286,7 @@ fn offset_at(ui: &egui::Ui, text: &Text, pos: egui::Pos2) -> usize {
     let line_text = &text.code[line.clone()];
     let byte = line_text
         .char_indices()
-        .nth(cursor.index)
+        .nth(cursor.index.0)
         .map_or(line_text.len(), |(byte, _)| byte);
     line.start + byte
 }
