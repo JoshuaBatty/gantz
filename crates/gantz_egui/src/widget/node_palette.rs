@@ -10,6 +10,9 @@ use egui::{Key, NumExt as _};
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 
+/// The id of the palette window's area.
+const WINDOW_ID: &str = "Node Palette";
+
 /// The trait a palette command type implements.
 pub trait Command: Copy + Sized {
     /// The text used for display and fuzzy matching.
@@ -93,7 +96,10 @@ impl NodePalette {
             SIZE.y.at_most(area.height() - 16.0),
         );
         let shape = style::shape(egui_ctx);
+        // egui 0.36 derives a window's id from its title as an `Option<&str>`,
+        // so name the id here to keep it stable across egui versions.
         let window_response = egui::Window::new("Node Palette")
+            .id(egui::Id::new(WINDOW_ID))
             .fixed_pos(area.center() - 0.5 * size)
             .fixed_size(size)
             .resizable(false)
@@ -428,7 +434,7 @@ mod tests {
             })
             .drop_without_applying_deltas();
         }
-        let id = egui::Id::new("Node Palette");
+        let id = egui::Id::new(super::WINDOW_ID);
         let rect = ctx.memory(|m| m.area_rect(id));
         assert!(rect.expect("the palette shows").is_finite());
     }
