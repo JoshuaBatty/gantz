@@ -386,11 +386,13 @@ mod tests {
             ..Default::default()
         };
         let mut rect = egui::Rect::NOTHING;
-        let output = ctx.run_ui(input, |ui| {
+        let mut output = ctx.run_ui(input, |ui| {
             egui::ScrollArea::both().show(ui, |ui| {
                 rect = SteelView::new(code).show(ui).rect;
             });
         });
+        // Tests only read the shapes; no renderer takes the texture deltas.
+        output.textures_delta.clear();
         (output, rect)
     }
 

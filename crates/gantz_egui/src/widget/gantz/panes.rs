@@ -1818,7 +1818,7 @@ mod tests {
         let commit = |b| gantz_ca::Head::Commit(gantz_ca::ContentAddr::from([b; 32]).into());
         let (a, b) = (commit(1), commit(2));
         for head in [&a, &b] {
-            let _ = ctx.run_ui(Default::default(), |ui| {
+            ctx.run_ui(Default::default(), |ui| {
                 graph_scene(
                     id,
                     &env,
@@ -1840,7 +1840,8 @@ mod tests {
                     &mut vm,
                     ui,
                 );
-            });
+            })
+            .drop_without_applying_deltas();
         }
         let sizes = |id| egui_graph::with_graph_memory(&ctx, id, |m| m.node_sizes().len());
         assert_eq!(sizes(id), 2);
@@ -1905,7 +1906,7 @@ mod tests {
         let mut texts = Vec::new();
         // Tables size their columns over the first passes.
         for _ in 0..3 {
-            let output = ctx.run_ui(Default::default(), |ui| {
+            let mut output = ctx.run_ui(Default::default(), |ui| {
                 node_inspector(
                     &env,
                     codec,
@@ -1921,6 +1922,7 @@ mod tests {
                     ui,
                 );
             });
+            output.textures_delta.clear();
             texts.clear();
             for clipped in &output.shapes {
                 shape_texts(&clipped.shape, &mut texts);
