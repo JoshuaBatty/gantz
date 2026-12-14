@@ -2029,12 +2029,13 @@ mod tests {
                 ..Default::default()
             };
             let mut out = None;
-            let _ = ctx.run_ui(input, |ui| {
+            ctx.run_ui(input, |ui| {
                 let r = UiTree::new(egui::Id::new("t"))
                     .owned()
                     .show(&tree, &mut Detached, ui);
                 out = Some((r.inner.map(|r| r.rect), r.edits));
-            });
+            })
+            .drop_without_applying_deltas();
             out.expect("a frame")
         };
         let click = |pos: egui::Pos2| {

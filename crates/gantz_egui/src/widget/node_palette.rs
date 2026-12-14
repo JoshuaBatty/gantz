@@ -423,9 +423,10 @@ mod tests {
         let mut palette = NodePalette::new();
         palette.open();
         for _ in 0..3 {
-            let _ = ctx.run_ui(Default::default(), |ui| {
+            ctx.run_ui(Default::default(), |ui| {
                 let _ = palette.show(ui.ctx(), area, || [TestCommand]);
-            });
+            })
+            .drop_without_applying_deltas();
         }
         let id = egui::Id::new("Node Palette");
         let rect = ctx.memory(|m| m.area_rect(id));

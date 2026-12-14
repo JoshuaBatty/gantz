@@ -421,12 +421,13 @@ mod tests {
             events,
             ..Default::default()
         };
-        let _ = ctx.run_ui(input, |ui| {
+        ctx.run_ui(input, |ui| {
             if blur {
                 ui.memory_mut(|m| m.request_focus(egui::Id::new("other")));
             }
             ui.add(ExprEdit::new(expr, id).fill(true));
-        });
+        })
+        .drop_without_applying_deltas();
         ExprEdit::take_moved_inputs(ctx, id)
     }
 

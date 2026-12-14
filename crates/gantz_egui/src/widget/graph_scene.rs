@@ -1947,13 +1947,14 @@ mod tests {
                 events,
                 ..Default::default()
             };
-            let _ = ctx.run_ui(input, |ui| {
+            ctx.run_ui(input, |ui| {
                 if blur {
                     ui.memory_mut(|m| m.request_focus(egui::Id::new("other")));
                 }
                 let scene = GraphScene::new(&env, &codec, graph, &mut instances);
                 scene.show(&mut view, &mut state, &mut vm, ui);
-            });
+            })
+            .drop_without_applying_deltas();
         };
         let inputs = |graph: &gantz_ca::DataGraph| -> Vec<(NodeIndex, u16)> {
             let mut inputs: Vec<_> = graph
