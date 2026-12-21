@@ -249,7 +249,7 @@ fn check_popout_focus(pos: bevy_egui::egui::Pos2) {
             for event in [egui::Event::PointerMoved(pos), button(true)] {
                 begin(event);
                 crate::gui::render_windows(&mut pass, [window.clone()]);
-                let _ = graph.end_pass();
+                graph.end_pass().drop_without_applying_deltas();
             }
             // The probes report the focused head on either side of the click.
             begin(button(false));
@@ -261,7 +261,7 @@ fn check_popout_focus(pos: bevy_egui::egui::Pos2) {
             let windows = [before, window, after];
             crate::gui::render_windows(&mut pass, windows.clone());
             for (ctx, _) in windows {
-                let _ = ctx.end_pass();
+                ctx.end_pass().drop_without_applying_deltas();
             }
         })
         .unwrap();

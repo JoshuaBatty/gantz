@@ -134,3 +134,8 @@ codegen-units = 1
 panic = 'abort'  # Remove panic unwinding to reduce size
 strip = true     # Remove debug symbols
 debug = false
+
+# egui_timeline's playhead and ruler label API is only released for egui 0.34.
+# This branch replays it onto egui_timeline 0.5 for egui 0.36.
+[patch.crates-io]
+egui_timeline = { git = "https://github.com/JoshuaBatty/egui_timeline", rev = "3fd6e9e65d28034e29f22793a31c9f5bfe8d2bc5" }
